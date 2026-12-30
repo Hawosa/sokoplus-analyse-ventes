@@ -1,0 +1,51 @@
+table Segments
+	lineageTag: 1d4c63e3-849a-4cf5-a667-a277a71f4574
+
+	column client_id
+		dataType: string
+		isHidden
+		lineageTag: 2186e7c4-be0b-437e-a413-0f83841d06ed
+		summarizeBy: none
+		sourceColumn: client_id
+
+	column recence_j
+		dataType: int64
+		lineageTag: 9be3c07b-101f-4bf3-a06c-9199adc57df9
+		summarizeBy: none
+		sourceColumn: recence_j
+
+	column frequence
+		dataType: int64
+		lineageTag: e332208e-6957-4db1-aaf5-eefb0cb98db6
+		summarizeBy: none
+		sourceColumn: frequence
+
+	column montant
+		dataType: double
+		formatString: #,0
+		lineageTag: 4da946de-ce60-482c-ab2b-55a6e5405d42
+		summarizeBy: none
+		sourceColumn: montant
+
+	column score_rfm
+		dataType: string
+		lineageTag: a7420226-8ec4-4cca-a435-7626dc5a97e8
+		summarizeBy: none
+		sourceColumn: score_rfm
+
+	column segment
+		dataType: string
+		lineageTag: 1b28376a-cb15-4e0c-af4a-69a0aa0722f4
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "segments_clients.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    EnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(EnTetes, {{"client_id", type text}, {"recence_j", Int64.Type}, {"frequence", Int64.Type}, {"montant", type number}, {"score_rfm", type text}, {"segment", type text}}, "en-US")
+				in
+				    Types
+

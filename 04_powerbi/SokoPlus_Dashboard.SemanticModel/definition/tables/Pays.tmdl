@@ -1,0 +1,14 @@
+table Pays
+	lineageTag: 33a61d59-dc1b-4c21-a21b-af3cd37c24ee
+
+	column pays
+		dataType: string
+		lineageTag: 6296711b-1f85-43f2-a1cd-fa9a0e937573
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Clients[pays]
+
+	partition Pays = calculated
+		mode: import
+		source = DISTINCT(Clients[pays])
+

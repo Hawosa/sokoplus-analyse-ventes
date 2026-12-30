@@ -1,0 +1,6 @@
+/// Dossier des fichiers nettoyés, avec la barre finale. À modifier si le projet change de place.
+expression DossierDonnees = "C:\Users\sall\Desktop\Project\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2d774445-18c0-4de3-a28c-5f4720cfac59
+
+	annotation PBI_ResultType = Text
+

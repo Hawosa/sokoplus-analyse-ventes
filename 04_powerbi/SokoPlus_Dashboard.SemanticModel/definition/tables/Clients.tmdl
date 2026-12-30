@@ -1,0 +1,53 @@
+table Clients
+	lineageTag: d23c2c99-a1c4-42e4-a937-97ad979218b4
+
+	column client_id
+		dataType: string
+		isHidden
+		lineageTag: 2a595820-ba05-47f3-ad94-874a0a259844
+		summarizeBy: none
+		sourceColumn: client_id
+
+	column nom_client
+		dataType: string
+		lineageTag: a20e74af-f478-49ff-a304-e9c22dba65f5
+		summarizeBy: none
+		sourceColumn: nom_client
+
+	column type_client
+		dataType: string
+		lineageTag: f3de38b8-2b91-413c-ac26-c9de2de4d3a1
+		summarizeBy: none
+		sourceColumn: type_client
+
+	column ville
+		dataType: string
+		lineageTag: efe2f69f-eaa6-4a9d-a192-44206ba9a0af
+		summarizeBy: none
+		sourceColumn: ville
+
+	column pays
+		dataType: string
+		lineageTag: 0fddf42d-fdc2-41e3-ab23-5db70e8d6893
+		summarizeBy: none
+		sourceColumn: pays
+
+	column date_inscription
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 73511cd0-548f-4ed3-addf-c026dbb2719c
+		summarizeBy: none
+		sourceColumn: date_inscription
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "clients.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    EnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(EnTetes, {{"client_id", type text}, {"nom_client", type text}, {"type_client", type text}, {"ville", type text}, {"pays", type text}, {"date_inscription", type date}}, "en-US")
+				in
+				    Types
+

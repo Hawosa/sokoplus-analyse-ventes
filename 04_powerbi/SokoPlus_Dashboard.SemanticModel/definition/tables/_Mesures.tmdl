@@ -1,0 +1,106 @@
+table _Mesures
+	lineageTag: 61ceef89-c7a9-4006-a89e-318f072ca60c
+
+	measure 'CA Net' = SUM(Ventes[ca_net])
+		formatString: #,0
+		lineageTag: 65c76f80-44ec-4a3b-a4f8-2688a655bb97
+
+	measure 'CA Brut' = SUM(Ventes[ca_brut])
+		formatString: #,0
+		lineageTag: fe7d7ba6-aef2-44c2-aca2-8282705a04c1
+
+	measure 'Marge Brute' = SUM(Ventes[marge_brute])
+		formatString: #,0
+		lineageTag: 5aee18e1-c947-4c3c-a4f5-311d3c063879
+
+	measure Remises = SUM(Ventes[montant_remise])
+		formatString: #,0
+		lineageTag: 0775b1f3-98b5-4a64-ae5f-4b33c914fdab
+
+	measure 'Nb Commandes' = DISTINCTCOUNT(Ventes[commande_id])
+		formatString: #,0
+		lineageTag: ad27aef0-6dae-43b4-aa9e-a7edc1c5d0ec
+
+	measure 'Clients Actifs' = DISTINCTCOUNT(Ventes[client_id])
+		formatString: #,0
+		lineageTag: 8eab7b4e-869f-4907-a04d-56b637d11fa5
+
+	measure 'Taux de Marge' = DIVIDE([Marge Brute], [CA Net])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4e658ed4-6ac2-4b3e-aba3-b92f2a315aeb
+
+	measure 'Taux de Remise' = DIVIDE([Remises], [CA Brut])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9d2b2a92-beab-442f-a31f-ed1e5c24d0a6
+
+	measure 'Panier Moyen' = DIVIDE([CA Net], [Nb Commandes])
+		formatString: #,0.00
+		lineageTag: 1dda5f37-23c9-427d-ad53-3d2e79a8e574
+
+	measure 'CA N-1' = CALCULATE([CA Net], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: #,0
+		lineageTag: 07edb7f0-99a5-4195-ad2d-0d210e92bc05
+
+	measure 'Taux de Marge N-1' = CALCULATE([Taux de Marge], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b8e8cda3-4da7-494c-a863-55f95225466a
+
+	measure 'Évol CA %' = DIVIDE([CA Net] - [CA N-1], [CA N-1])
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 916beb4f-dbcb-4b33-a7b4-69c13aa0907e
+
+	measure 'Écart Taux de Marge (pts)' = IF(NOT ISBLANK([Taux de Marge N-1]), 100 * ([Taux de Marge] - [Taux de Marge N-1]))
+		formatString: +0.0;-0.0;0.0
+		lineageTag: a7d8fedb-8c25-428f-aebc-46b3064caca4
+
+	measure 'Objectif CA' = SUM(Objectifs[objectif_ca])
+		formatString: #,0
+		lineageTag: a73be819-c09a-4c93-af37-136149c10b2c
+
+	measure 'Atteinte Objectif %' = DIVIDE([CA Net], [Objectif CA])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6d8febd5-9d79-43b9-a005-31fdd73ae705
+
+	measure 'Clients à Risque' = CALCULATE(COUNTROWS(Segments), Segments[segment] = "À risque")
+		formatString: #,0
+		lineageTag: 59957ad5-4c48-40c7-a9dc-99fe427c3103
+
+	measure 'CA à Risque' = CALCULATE(SUM(Segments[montant]), Segments[segment] = "À risque")
+		formatString: #,0
+		lineageTag: f2bd027c-1a2d-4073-a7cd-d8061d6faf2d
+
+	measure 'Part CA à Risque' = DIVIDE([CA à Risque], SUM(Segments[montant]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: cb9d80f6-6271-4c16-a960-e336123e1ec5
+
+	measure 'CA Segment' = SUM(Segments[montant])
+		formatString: #,0
+		lineageTag: 33ea6a15-cbd9-44a7-aba5-38b0c4245df3
+
+	measure 'Titre Marge' = "Taux de marge : " & FORMAT([Taux de Marge], "0.0%", "fr-FR") & IF(NOT ISBLANK([Taux de Marge N-1]), " contre " & FORMAT([Taux de Marge N-1], "0.0%", "fr-FR") & " l'an dernier")
+		lineageTag: edc705f0-4a7a-46df-ae27-3de2751cce6d
+
+	measure 'Titre Objectifs' = VAR t = ADDCOLUMNS(VALUES(Pays[pays]), "@a", [Atteinte Objectif %]) RETURN "Objectif atteint dans " & COUNTROWS(FILTER(t, [@a] >= 1)) + 0 & " pays sur " & COUNTROWS(FILTER(t, NOT ISBLANK([@a]))) + 0
+		lineageTag: 139bebcf-636b-4e0e-a45d-db16d575bd26
+
+	measure 'Titre Remises' = VAR t = FILTER(ADDCOLUMNS(SUMMARIZE(Ventes, Clients[pays], Ventes[canal]), "@r", [Taux de Remise]), [@r] > 0.08) RETURN IF(ISEMPTY(t), "Aucune remise anormale (seuil : 8 %)", "Remises > 8 % : " & CONCATENATEX(t, Clients[pays] & " (" & LOWER(Ventes[canal]) & ")", ", ", [@r], DESC))
+		lineageTag: d6174b65-4950-4139-a843-16100af158d0
+
+	measure 'Titre Catégorie' = VAR t = ADDCOLUMNS(VALUES(Produits[categorie]), "@m", [Taux de Marge]) VAR m = TOPN(1, t, [@m], ASC) RETURN "Marge la plus faible : " & CONCATENATEX(m, Produits[categorie] & " (" & FORMAT([@m], "0.0%", "fr-FR") & ")", ", ")
+		lineageTag: 797b473d-ee36-4423-a165-6cf18d124385
+
+	measure 'Titre Risque' = [Clients à Risque] & " clients à risque, triés par montant : la liste d'appels"
+		lineageTag: 5ac02efd-e4c9-403e-ac55-5ab1171044ff
+
+	column Vide
+		dataType: string
+		isHidden
+		lineageTag: 74fb3885-7d4a-42d6-a3ad-b1f2a56202d5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vide]
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW("Vide", BLANK())
+

@@ -1,0 +1,50 @@
+table Produits
+	lineageTag: 8046ec7d-02ac-42e1-af69-b2be84eec3e0
+
+	column produit_id
+		dataType: string
+		isHidden
+		lineageTag: cb43dfb4-33e5-4e8b-a010-8742f919f29f
+		summarizeBy: none
+		sourceColumn: produit_id
+
+	column nom_produit
+		dataType: string
+		lineageTag: daedbc74-d083-4591-a20f-9c07fe5de513
+		summarizeBy: none
+		sourceColumn: nom_produit
+
+	column categorie
+		dataType: string
+		lineageTag: 21d3deeb-be0f-4ea7-afe7-93135d9e1e27
+		summarizeBy: none
+		sourceColumn: categorie
+
+	column fournisseur
+		dataType: string
+		lineageTag: 1b10fe9e-9bf5-4de6-a369-e4d3f7c18ad5
+		summarizeBy: none
+		sourceColumn: fournisseur
+
+	column prix_achat_catalogue
+		dataType: double
+		lineageTag: 2d3641a9-4899-4ac2-aabc-a29788751b5d
+		summarizeBy: none
+		sourceColumn: prix_achat_catalogue
+
+	column prix_vente_catalogue
+		dataType: double
+		lineageTag: 002314d2-bd8d-4d0f-ae57-c174c092d06e
+		summarizeBy: none
+		sourceColumn: prix_vente_catalogue
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "produits.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    EnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(EnTetes, {{"produit_id", type text}, {"nom_produit", type text}, {"categorie", type text}, {"fournisseur", type text}, {"prix_achat_catalogue", type number}, {"prix_vente_catalogue", type number}}, "en-US")
+				in
+				    Types
+

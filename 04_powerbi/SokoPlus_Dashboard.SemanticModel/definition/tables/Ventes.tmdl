@@ -1,0 +1,121 @@
+table Ventes
+	lineageTag: 1a8d4d41-f03f-400f-a7c9-56e4604e1607
+
+	column ligne_id
+		dataType: int64
+		isHidden
+		lineageTag: bdcc6631-4cf9-461d-a158-d114689d7903
+		summarizeBy: none
+		sourceColumn: ligne_id
+
+	column commande_id
+		dataType: string
+		isHidden
+		lineageTag: 3ccbcb83-99ee-4533-a6b3-6dc6794774b0
+		summarizeBy: none
+		sourceColumn: commande_id
+
+	column date_commande
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 470b5c4d-bd7d-4cff-ac7f-d0c7715f80a4
+		summarizeBy: none
+		sourceColumn: date_commande
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column client_id
+		dataType: string
+		isHidden
+		lineageTag: 3e7c9fdc-f5ac-4502-a918-bdf5e924981f
+		summarizeBy: none
+		sourceColumn: client_id
+
+	column produit_id
+		dataType: string
+		isHidden
+		lineageTag: f0db959e-5c77-49f9-a3c1-b9f08d1727f6
+		summarizeBy: none
+		sourceColumn: produit_id
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: f2ca9e94-a42c-416d-a31f-4b1a25dc0240
+		summarizeBy: none
+		sourceColumn: canal
+
+	column quantite
+		dataType: int64
+		isHidden
+		lineageTag: 03e53255-869c-4f31-a26b-9d6d3774fd02
+		summarizeBy: none
+		sourceColumn: quantite
+
+	column prix_unitaire
+		dataType: double
+		isHidden
+		lineageTag: ffe7c909-dcd2-4250-a183-7691129a07ce
+		summarizeBy: none
+		sourceColumn: prix_unitaire
+
+	column cout_unitaire
+		dataType: double
+		isHidden
+		lineageTag: 11d4b746-9ad2-4a68-a2bb-97a29ee07044
+		summarizeBy: none
+		sourceColumn: cout_unitaire
+
+	column remise_pct
+		dataType: double
+		isHidden
+		lineageTag: 8c34a9b3-b27d-4afa-a866-eff9cd3f0a96
+		summarizeBy: none
+		sourceColumn: remise_pct
+
+	column ca_brut
+		dataType: double
+		isHidden
+		lineageTag: 522d1aea-98c9-4fc1-a980-cc33f3ce52b9
+		summarizeBy: none
+		sourceColumn: ca_brut
+
+	column montant_remise
+		dataType: double
+		isHidden
+		lineageTag: a5416e55-06b1-4a41-a35f-2f9a00ca43b2
+		summarizeBy: none
+		sourceColumn: montant_remise
+
+	column ca_net
+		dataType: double
+		isHidden
+		lineageTag: bec53b51-92ac-48b1-a78f-b548ad213403
+		summarizeBy: none
+		sourceColumn: ca_net
+
+	column cout_total
+		dataType: double
+		isHidden
+		lineageTag: 8000874c-36e4-4fec-af65-1e528d323893
+		summarizeBy: none
+		sourceColumn: cout_total
+
+	column marge_brute
+		dataType: double
+		isHidden
+		lineageTag: 0c85b78d-4634-44fc-a3b4-e4e177162cdc
+		summarizeBy: none
+		sourceColumn: marge_brute
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "ventes.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    EnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(EnTetes, {{"ligne_id", Int64.Type}, {"commande_id", type text}, {"date_commande", type date}, {"client_id", type text}, {"produit_id", type text}, {"canal", type text}, {"quantite", Int64.Type}, {"prix_unitaire", type number}, {"cout_unitaire", type number}, {"remise_pct", type number}, {"ca_brut", type number}, {"montant_remise", type number}, {"ca_net", type number}, {"cout_total", type number}, {"marge_brute", type number}}, "en-US")
+				in
+				    Types
+

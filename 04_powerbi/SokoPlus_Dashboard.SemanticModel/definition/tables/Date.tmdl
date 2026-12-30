@@ -1,0 +1,55 @@
+table Date
+	lineageTag: dd4bb4e9-25c6-45e7-a702-dbd73dad2e92
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 48371e9b-77d1-4617-ac35-d0bb577dd5f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 266c3588-02f1-4887-ad28-760924e08d27
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Année]
+
+	column Trimestre
+		dataType: string
+		lineageTag: 61d72ba8-6a40-47fb-a551-68df3ac83511
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column Mois
+		dataType: string
+		lineageTag: 56e3751c-c88b-4f88-ab7a-db67155bc4d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mois]
+		sortByColumn: IndexMois
+
+	column IndexMois
+		dataType: int64
+		isHidden
+		lineageTag: 827ce89f-c10a-4c3b-a46d-d01adb8e374c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IndexMois]
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2025, 1, 1), DATE(2026, 12, 31)),
+				    "Année", YEAR([Date]),
+				    "Trimestre", YEAR([Date]) & "-T" & QUARTER([Date]),
+				    "Mois", FORMAT([Date], "mmm yy", "fr-FR"),
+				    "IndexMois", YEAR([Date]) * 100 + MONTH([Date])
+				)
+
