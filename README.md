@@ -9,7 +9,7 @@
 ## Le contexte
 SokoPlus Distribution approvisionne des commerçants dans six capitales africaines. En 2026, ses ventes ont fortement progressé, mais sa rentabilité a baissé. La Directrice commerciale demande où l'entreprise perd de la marge, pourquoi, et que faire en 2027.
 
-## Les résultats en 30 secondes
+## Les résultats
 | Constat | Chiffre |
 |---|---|
 | Croissance du CA 2026 | +23,7 % (1 750 572 $ → 2 166 163 $) |
